@@ -1,7 +1,7 @@
 <?php
 /**
 *
-* @package MoT DIM v1.3.1
+* @package MoT DIM v1.3.2
 * @copyright (c) 2024 - 2026 Mike-on-Tour
 * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
 *
@@ -17,6 +17,7 @@ class mot_dim_acp
 		protected \phpbb\config\config $config,
 		protected \phpbb\config\db_text $config_text,
 		protected \phpbb\db\driver\driver_interface $db,
+		protected \phpbb\extension\manager $ext_manager,
 		protected \phpbb\group\helper $group_helper,
 		protected \phpbb\controller\helper $helper,
 		protected \phpbb\language\language $language,
@@ -103,28 +104,11 @@ class mot_dim_acp
 		sort($username_arr);
 		$protected_users_names = implode("\n", $username_arr);
 
-		// Get the group properties of those groups assigned to the users except the groups of BOTS and AI_CRAWLERS
-		$sql_ary = [
-			'SELECT'	=> 'ug.group_id, g.group_type, g.group_name',
-
-			'FROM'		=> [USER_GROUP_TABLE	=> 'ug',],
-
-			'LEFT_JOIN'	=> [
-					[
-						'FROM'		=> [GROUPS_TABLE	=> 'g'],
-						'ON'		=> 'g.group_id = ug.group_id',
-					],
-					[
-						'FROM'		=> [USERS_TABLE	=> 'u'],
-						'ON'		=> 'u.user_id = ug.user_id',
-					],
-			],
-
-			'WHERE'		=> $this->db->sql_in_set('u.user_type', [USER_NORMAL, USER_INACTIVE]),
-
-			'ORDER_BY'	=> 'g.group_type DESC, g.group_name ASC',
-		];
-		$sql = $this->db->sql_build_query('SELECT_DISTINCT', $sql_ary);
+		/* Get the group properties of the groups except GUESTS, BOTS and AI_CRAWLERS */
+		$sql = 'SELECT group_id, group_type, group_name
+			FROM ' . GROUPS_TABLE . '
+			WHERE ' . $this->db->sql_in_set('group_name', ['GUESTS', 'BOTS', 'AI_CRAWLERS'], true) . '
+			ORDER BY group_type DESC, group_name ASC';
 		$result = $this->db->sql_query($sql);
 		$groups = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
@@ -157,9 +141,10 @@ class mot_dim_acp
 			'ACP_MOT_DIM_CRON_INTERVAL'				=> $this->config['mot_dim_cron_unit'] ? $this->config['mot_dim_cron_gc'] / 86400 : $this->config['mot_dim_cron_gc'] / 3600,
 			'ACP_MOT_DIM_CRON_UNIT_SELECT'			=> $cron_unit_select,
 			'ACP_MOT_DIM_LAST_CRON_RUN'				=> $this->config['mot_dim_cron_last_gc'] ? $this->user->format_date($this->config['mot_dim_cron_last_gc']) : '-',
-			'ACP_MOT_DIM_VERSION_STRING'			=> $this->language->lang('ACP_MOT_DIM_VERSION', date('Y')),
 			'U_ACTION'								=> $this->u_action . '&amp;action=submit',
 			'U_ACTION_TEST_SETTINGS'				=> $this->helper->route('mot_dim_result_check_controller', []),
+			'ACP_MOT_EXT_VERSION_NUMBER'			=> $this->ext_manager->create_extension_metadata_manager('mot/dim')->get_metadata('version'),
+			'ACP_MOT_DIM_VERSION_STRING'			=> $this->language->lang('ACP_MOT_DIM_VERSION', date('Y')),
 		]);
 	}
 

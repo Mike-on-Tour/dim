@@ -1,10 +1,10 @@
 # phpBB Delete Inactive Members Extension
 
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/Mike-on-Tour/dim/refs/tags/v1.3.1/composer.json?&query=version&label=Version&color=green)  
+![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/Mike-on-Tour/dim/refs/tags/v1.3.2/composer.json?&query=version&label=Version&color=green)  
   
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/Mike-on-Tour/dim/refs/tags/v1.3.1/composer.json?&query=extra.soft-require.phpbb/phpbb&label=phpBB&color=009BDF)  
+![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/Mike-on-Tour/dim/refs/tags/v1.3.2/composer.json?&query=extra.soft-require.phpbb/phpbb&label=phpBB&color=009BDF)  
   
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/Mike-on-Tour/dim/refs/tags/v1.3.1/composer.json?&query=require.php&label=PHP&color=blueviolet)  
+![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/Mike-on-Tour/dim/refs/tags/v1.3.2/composer.json?&query=require.php&label=PHP&color=blueviolet)  
   
 [![Build Status](https://github.com/Mike-on-Tour/dim/workflows/Tests/badge.svg)](https://github.com/Mike-on-Tour/dim/actions)
 
@@ -12,7 +12,7 @@
 This extension lets the administrator automatically delete any users who have neither activated their account (inactive) nor visited the site after activation (sleepers) nor
 posted anything (zeroposters).  
 In the ACP the administrator can select the number of days since registration after which the approbriate users will be deleted. Protection from deletion can be defined for single
-users by identifying them by their username or for groups in which users are a member, these groups must be the default group of the users to be protected.
+users by identifying them by their username or for groups in which users are a member.  
 Users are getting deleted by a cron job which intervals between two runs can be defined within the ACP for either hours or days (you have to set the unit prior to the velue in
 order to get the correct min and max values). With each run the cron job handles a maximum of 1,000 users to prevent a heavy load on the database. So if you have a big number of
 users which are either inactive, sleepers or zeroposters it would be best to run the cron job every hour or so to get rid of a large chunk of users in a short period of time.

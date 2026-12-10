@@ -4,6 +4,27 @@ All changes to `Delete Inactive Members` will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.3.2] - 2026-12-10
+
+### Added
+-	A new HTML file `adm/style/acp_mot_ext_version.html` to display the version badge on the ACP pages as a SVG image, version number is provided with a template variable
+
+### Changed
+-	Minimum PHP version to 8.1.34
+-	Improved and shortened the code in `ext.php` (many thanks to LukeWCS from phpBB.de for the work)
+-	The `README.md` file according to the changed selection of protected groups
+-	The SQL query in `controller/mot_dim_result_check.php` and `cron/task/mot_dim_cron.php` to check if a sleeper is currently online and thus no longer a sleeper
+-	The SQL query in `controller/mot_dim_result_check.php` and `cron/task/mot_dim_cron.php`to exclude members with posts in topics without incrementing the post counter from the
+	search for zeroposters
+
+### Fixed
+-	The SQL query getting groups for the protected groups selection to prevent empty groups from being silently dropped from the selection
+-	The max limit of the cron interval according to the selected unit at the initial load of the settings page in `adm/style/mot_dim_acp.js`
+
+### Removed
+-	The `version.php` file
+
+
 ## [1.3.1] - 2026-11-20
 Special thanks to LukeWCS (phpbb.de) who pointed a desperate, blind man to the correct backslash
 

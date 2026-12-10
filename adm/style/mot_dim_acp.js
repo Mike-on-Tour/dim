@@ -1,6 +1,6 @@
 /**
 *
-* @package MoT DIM v1.3.1
+* @package MoT DIM v1.3.2
 * @copyright (c) 2024 - 2026 Mike-on-Tour
 * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
 *
@@ -63,5 +63,10 @@ $("#mot_dim_days_delete, #mot_dim_enable_sleeper, #mot_dim_enable_zeropost, #mot
 $("#reset").on("click", function() {
 	$("#mot_dim_check_results").attr("disabled", false);
 });
+
+/*
+* Set the max limit for the interval field according to the current unit
+*/
+$("#mot_dim_cron_unit").trigger("change");
 
 })(jQuery); // Avoid conflicts with other libraries

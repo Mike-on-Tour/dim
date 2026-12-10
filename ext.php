@@ -1,7 +1,7 @@
 <?php
 /**
 *
-* @package MoT DIM v1.3.1
+* @package MoT DIM v1.3.2
 * @copyright (c) 2024 - 2026 Mike-on-Tour
 * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
 *
@@ -11,17 +11,14 @@ namespace mot\dim;
 
 class ext extends \phpbb\extension\base
 {
-	protected $php		= array();
-	protected $phpbb	= array();
-
 	public function is_enableable()
 	{
 		$error_messages	= array();
 
 		/* Get the extension's version restrictions */
-		$metadata		= $this->container->get('ext.manager')->create_extension_metadata_manager($this->extension_name)->get_metadata();
-		$this->php		= $this->get_ext_params($metadata['require']['php']);
-		$this->phpbb	= $this->get_ext_params($metadata['extra']['soft-require']['phpbb/phpbb']);
+		$metadata	= $this->container->get('ext.manager')->create_extension_metadata_manager($this->extension_name)->get_metadata();
+		$php		= $this->get_ext_params($metadata['require']['php']);
+		$phpbb		= $this->get_ext_params($metadata['extra']['soft-require']['phpbb/phpbb']);
 
 		/* Set the language element depending on the phpBB version (3.1.x uses the $user->lang object) */
 		if (phpbb_version_compare(PHPBB_VERSION, '3.2.0', '<'))
@@ -36,14 +33,14 @@ class ext extends \phpbb\extension\base
 		}
 
 		/* Check requirements */
-		if (!$this->php_requirement())
+		if (! (phpbb_version_compare(PHP_VERSION, $php['min_ver'], $php['gt']) && phpbb_version_compare(PHP_VERSION, $php['below_ver'], $php['lt'])))
 		{
-			$error_messages[] = $language->lang('MOT_DIM_PHP_VERSION_ERROR', $this->php['min_ver'], $this->php['below_ver']);
+			$error_messages[] = $language->lang('MOT_DIM_PHP_VERSION_ERROR', $php['min_ver'], $php['below_ver']);
 		}
 
-		if (!$this->phpbb_requirement())
+		if (! (phpbb_version_compare(PHPBB_VERSION, $phpbb['min_ver'], $phpbb['gt']) && phpbb_version_compare(PHPBB_VERSION, $phpbb['below_ver'], $phpbb['lt'])))
 		{
-			$error_messages[] = $language->lang('MOT_DIM_ERROR_MESSAGE_PHPBB_VERSION', $this->phpbb['min_ver'], $this->phpbb['below_ver']);
+			$error_messages[] = $language->lang('MOT_DIM_ERROR_MESSAGE_PHPBB_VERSION', $phpbb['min_ver'], $phpbb['below_ver']);
 		}
 
 		if (!empty($error_messages))
@@ -58,16 +55,6 @@ class ext extends \phpbb\extension\base
 			}
 		}
 		return empty($error_messages) ? true : $error_messages;
-	}
-
-	protected function php_requirement()
-	{
-		return phpbb_version_compare(PHP_VERSION, $this->php['min_ver'], $this->php['gt']) && phpbb_version_compare(PHP_VERSION, $this->php['below_ver'], $this->php['lt']);
-	}
-
-	protected function phpbb_requirement()
-	{
-		return phpbb_version_compare(PHPBB_VERSION, $this->phpbb['min_ver'], $this->phpbb['gt']) && phpbb_version_compare(PHPBB_VERSION, $this->phpbb['below_ver'], $this->phpbb['lt']);
 	}
 
 	/*
