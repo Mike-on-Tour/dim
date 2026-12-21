@@ -4,6 +4,21 @@ All changes to `Delete Inactive Members` will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [1.3.3] - 2026-12-21
+
+### Added
+-	A check for the user triggering the cron task being one of the users to be deleted and in this case set the reportee to ANONYMOUS in order to prevent that log entry from
+	being skipped due to a nonexisent user id
+
+### Changed
+
+### Fixed
+-	A missing condition in the SQL queries of `cron/task/mot_dim_cron.php` and `controller/mot_dim_result_check.php` which led to sleepers being selected for deletion if the
+	"Incorporate sleepers" switch is set to off and the "Incorporate zeroposters" switch is set to on
+
+### Removed
+
+
 ## [1.3.2] - 2026-12-10
 
 ### Added
@@ -14,11 +29,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 -	Improved and shortened the code in `ext.php` (many thanks to LukeWCS from phpBB.de for the work)
 -	The `README.md` file according to the changed selection of protected groups
 -	The SQL query in `controller/mot_dim_result_check.php` and `cron/task/mot_dim_cron.php` to check if a sleeper is currently online and thus no longer a sleeper
--	The SQL query in `controller/mot_dim_result_check.php` and `cron/task/mot_dim_cron.php`to exclude members with posts in topics without incrementing the post counter from the
+-	The SQL query in `controller/mot_dim_result_check.php` and `cron/task/mot_dim_cron.php` to exclude members with posts in topics without incrementing the post counter from the
 	search for zeroposters
 
 ### Fixed
--	The SQL query getting groups for the protected groups selection to prevent empty groups from being silently dropped from the selection
+-	The SQL query getting groups for the protected groups selection in `controller/mot_dim_acp.php` to prevent empty groups from being silently dropped from the selection
 -	The max limit of the cron interval according to the selected unit at the initial load of the settings page in `adm/style/mot_dim_acp.js`
 
 ### Removed

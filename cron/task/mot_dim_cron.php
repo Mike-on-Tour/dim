@@ -1,7 +1,7 @@
 <?php
 /**
 *
-* @package MoT DIM v1.3.2
+* @package MoT DIM v1.3.3
 * @copyright (c) 2024 - 2026 Mike-on-Tour
 * @license http://opensource.org/licenses/gpl-2.0.php GNU General Public License v2
 *
@@ -79,7 +79,7 @@ class mot_dim_cron extends \phpbb\cron\task\base
 				'WHERE'			=> '(
 										(u.user_type = '. USER_INACTIVE . ' AND u.user_inactive_reason = ' . INACTIVE_REGISTER . ')' .
 										($this->config['mot_dim_enable_sleeper'] ? ' OR (u.user_type = '. USER_NORMAL . ' AND u.user_lastvisit = 0 AND NOT EXISTS (SELECT 1 FROM ' . SESSIONS_TABLE . ' s WHERE s.session_user_id = u.user_id))' : '') .
-										($this->config['mot_dim_enable_zeropost'] ? ' OR (u.user_type = '. USER_NORMAL . ' AND NOT EXISTS (SELECT 1 FROM ' . POSTS_TABLE . ' p WHERE p.poster_id = u.user_id))' : '') . '
+										($this->config['mot_dim_enable_zeropost'] ? ' OR (u.user_type = '. USER_NORMAL . ' AND u.user_lastvisit > 0 AND u.user_posts = 0 AND NOT EXISTS (SELECT 1 FROM ' . POSTS_TABLE . ' p WHERE p.poster_id = u.user_id))' : '') . '
 									)
 									AND (
 										u.user_lastpost_time = 0 OR (u.user_lastpost_time > 0
@@ -131,6 +131,13 @@ class mot_dim_cron extends \phpbb\cron\task\base
 					}
 				}
 
+				/* Check whether the user triggering this cron task is one of the users to be deleted and in that case set the reportee for the log action to ANONYMOUS */
+				$reportee = $this->user->data['user_id'];
+				foreach ($user_ids as $array)
+				{
+					$reportee = in_array($this->user->data['user_id'], $array) ? ANONYMOUS : $reportee;
+				}
+
 				foreach ($user_ids as $key => $row)
 				{
 					if (!empty($row))
@@ -147,7 +154,7 @@ class mot_dim_cron extends \phpbb\cron\task\base
 						$log_key = $key == 'inactive' ? 'MOT_DIM_LOG_INACTIVE_DEL' : $log_key;
 						$log_key = $key == 'sleeper' ? 'MOT_DIM_LOG_SLEEPER_DEL' : $log_key;
 						$log_key = $key == 'zeroposter' ? 'MOT_DIM_LOG_ZEROPOSTER_DEL' : $log_key;
-						$this->log->add('admin', $this->user->data['user_id'], $this->user->ip, $log_key, false, [count($row), implode(', ', $username_ary)]);
+						$this->log->add('admin', $reportee, $this->user->ip, $log_key, false, [count($row), implode(', ', $username_ary)]);
 					}
 				}
 			}
